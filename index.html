@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome</title>
+<style>
+  :root {
+    --bg: #10192b;
+    --bg-soft: #16223a;
+    --panel: #1b2740;
+    --ink: #f4f1e8;
+    --ink-dim: #9aa5bd;
+    --gold: #d4a84b;
+    --gold-soft: #e6c877;
+    --line: #2b3a5a;
+    --error: #e07a5f;
+    --success: #7fb88f;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* ---------- Ambient background ---------- */
+  .glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, rgba(212,168,75,0.12), transparent 60%);
+    pointer-events: none;
+    animation: breathe 6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  .orb1 { width: 260px; height: 260px; background: var(--gold); top: -60px; left: -60px; animation: float1 12s ease-in-out infinite; }
+  .orb2 { width: 220px; height: 220px; background: #5c7cfa; bottom: -60px; right: -40px; animation: float2 14s ease-in-out infinite; }
+  @keyframes float1 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(40px, 30px); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-30px, -40px); }
+  }
+
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--gold-soft);
+    border-radius: 50%;
+    opacity: 0;
+    animation: rise 5s ease-in infinite;
+  }
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(0) scale(0.6); }
+    15% { opacity: 0.8; }
+    85% { opacity: 0.5; }
+    100% { opacity: 0; transform: translateY(-220px) scale(1); }
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .screen {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+    transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1);
+    pointer-events: none;
+  }
+  .screen.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    position: relative;
+  }
+  .screen.exit {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.98);
+  }
+
+  /* ---------- WELCOME SCREEN ---------- */
+  .mark {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 30px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: var(--gold-soft);
+    opacity: 0;
+    animation: markIn 0.9s cubic-bezier(.22,1,.36,1) 0.1s forwards, spin 8s linear infinite 1s;
+  }
+  @keyframes markIn {
+    from { opacity: 0; transform: scale(0.5) rotate(-45deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  @keyframes spin {
+    from { transform: rotate(0); }
+    to { transform: rotate(360deg); }
+  }
+  h1.welcome-title {
+    color: var(--ink);
+    font-size: 3.6rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    margin: 0 0 14px;
+    opacity: 0;
+    animation: riseIn 0.9s cubic-bezier(.22,1,.36,1) 0.3s forwards;
+  }
+  .welcome-sub {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.95rem;
+    color: var(--ink-dim);
+    letter-spacing: 0.02em;
+    opacity: 0;
+    animation: riseIn 0.9s cubic-bezier(.22,1,.36,1) 0.5s forwards;
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .progress-ring {
+    margin: 44px auto 0;
+    width: 36px;
+    height: 36px;
+    opacity: 0;
+    animation: riseIn 0.9s cubic-bezier(.22,1,.36,1) 0.7s forwards;
+  }
+  .progress-ring circle { fill: none; stroke: var(--line); stroke-width: 2; }
+  .progress-ring .bar {
+    stroke: var(--gold);
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition: stroke-dashoffset 1s linear;
+  }
+
+  /* ---------- AUTH PANEL (shared by signup/login) ---------- */
+  .panel {
+    padding: 46px 40px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    text-align: right;
+  }
+  .eyebrow {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold-soft);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .panel-title {
+    color: var(--ink);
+    font-weight: 400;
+    font-size: 1.7rem;
+    margin: 0 0 28px;
+    text-align: center;
+  }
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12.5px;
+    color: var(--ink-dim);
+    margin-bottom: 7px;
+  }
+  .field input {
+    width: 100%;
+    padding: 11px 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--ink);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    direction: ltr;
+    text-align: right;
+  }
+  .field input::placeholder { color: #5b6883; }
+  .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,168,75,0.12); }
+  .field .err {
+    max-height: 0;
+    overflow: hidden;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11.5px;
+    color: var(--error);
+    margin-top: 0;
+    transition: max-height 0.3s ease, margin-top 0.3s ease;
+  }
+  .field.invalid input { border-color: var(--error); animation: shake 0.4s ease; }
+  .field.invalid .err { max-height: 20px; margin-top: 6px; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .notice {
+    max-height: 0;
+    overflow: hidden;
+    text-align: center;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12.5px;
+    color: var(--error);
+    margin-bottom: 0;
+    transition: max-height 0.3s ease, margin-bottom 0.3s ease;
+  }
+  .notice.show { max-height: 30px; margin-bottom: 16px; }
+  .notice.ok { color: var(--success); }
+
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    background: var(--gold);
+    border: none;
+    border-radius: 3px;
+    color: #1a1408;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s ease, transform 0.1s ease;
+  }
+  .submit-btn:hover { background: var(--gold-soft); }
+  .submit-btn:active { transform: scale(0.98); }
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    transform: scale(0);
+    animation: rippleAnim 0.6s ease-out;
+    pointer-events: none;
+  }
+  @keyframes rippleAnim {
+    to { transform: scale(3); opacity: 0; }
+  }
+
+  .switch-link {
+    text-align: center;
+    margin-top: 22px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12.5px;
+    color: var(--ink-dim);
+  }
+  .switch-link a {
+    color: var(--gold-soft);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+  .switch-link a:hover { border-color: var(--gold-soft); }
+
+  /* ---------- DASHBOARD (post-login) ---------- */
+  .success-mark {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .success-mark svg { width: 22px; height: 22px; }
+  .success-mark path {
+    fill: none;
+    stroke: var(--gold-soft);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    animation: draw 0.6s ease 0.2s forwards;
+  }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+  .dash-title {
+    color: var(--ink);
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin: 0 0 8px;
+  }
+  .dash-sub {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.7;
+    margin-bottom: 26px;
+  }
+  .logout-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    padding: 9px 20px;
+    border-radius: 3px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .logout-btn:hover { border-color: var(--gold); color: var(--gold-soft); }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div id="particles"></div>
+
+  <div class="stage">
+
+    <!-- WELCOME -->
+    <div class="screen active" id="welcome">
+      <div class="mark">A</div>
+      <h1 class="welcome-title">Welcome</h1>
+      <div class="welcome-sub">در حال آماده‌سازی چیزهای خوب...</div>
+      <svg class="progress-ring" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="17"></circle>
+        <circle class="bar" cx="20" cy="20" r="17"></circle>
+      </svg>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="screen" id="signup">
+      <div class="panel">
+        <div class="eyebrow">شروع کنید</div>
+        <h2 class="panel-title">ساخت حساب کاربری</h2>
+        <div class="notice" id="signupNotice"></div>
+        <form id="signupForm" novalidate>
+          <div class="field" id="su-nameField">
+            <label for="su-name">نام</label>
+            <input type="text" id="su-name" placeholder="نام شما">
+            <div class="err">نام را وارد کنید</div>
+          </div>
+          <div class="field" id="su-emailField">
+            <label for="su-email">ایمیل</label>
+            <input type="email" id="su-email" placeholder="you@example.com">
+            <div class="err">یک ایمیل معتبر وارد کنید</div>
+          </div>
+          <div class="field" id="su-passField">
+            <label for="su-password">رمز عبور</label>
+            <input type="password" id="su-password" placeholder="حداقل ۶ کاراکتر">
+            <div class="err">رمز عبور باید حداقل ۶ کاراکتر باشد</div>
+          </div>
+          <button type="submit" class="submit-btn">ساخت حساب</button>
+        </form>
+        <div class="switch-link">حساب دارید؟ <a href="#" id="goToLogin">وارد شوید</a></div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="screen" id="login">
+      <div class="panel">
+        <div class="eyebrow">خوش برگشتید</div>
+        <h2 class="panel-title">ورود به حساب</h2>
+        <div class="notice" id="loginNotice"></div>
+        <form id="loginForm" novalidate>
+          <div class="field" id="li-emailField">
+            <label for="li-email">ایمیل</label>
+            <input type="email" id="li-email" placeholder="you@example.com">
+            <div class="err">این ایمیل ثبت‌نام نشده</div>
+          </div>
+          <div class="field" id="li-passField">
+            <label for="li-password">رمز عبور</label>
+            <input type="password" id="li-password" placeholder="رمز عبور">
+            <div class="err">رمز عبور اشتباه است</div>
+          </div>
+          <button type="submit" class="submit-btn">ورود</button>
+        </form>
+        <div class="switch-link">حساب ندارید؟ <a href="#" id="goToSignup">بسازید</a></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="screen" id="dashboard">
+      <div class="panel" style="text-align:center;">
+        <div class="success-mark">
+          <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"></path></svg>
+        </div>
+        <div class="dash-title">خوش آمدید<span id="dashName"></span></div>
+        <div class="dash-sub">با موفقیت وارد حساب خود شدید.</div>
+        <button class="logout-btn" id="logoutBtn">خروج از حساب</button>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  // ---------------- storage (client-side, this page's own browser storage) ----------------
+  const USERS_KEY = 'demo_app_users';
+  const SESSION_KEY = 'demo_app_session';
+
+  function getUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+    catch { return []; }
+  }
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+  function setSession(email) {
+    localStorage.setItem(SESSION_KEY, email);
+  }
+  function getSession() {
+    return localStorage.getItem(SESSION_KEY);
+  }
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  // ---------------- screen switching ----------------
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(el => {
+      if (el.id === id) {
+        el.classList.remove('exit');
+        el.classList.add('active');
+      } else if (el.classList.contains('active')) {
+        el.classList.add('exit');
+        el.classList.remove('active');
+        setTimeout(() => el.classList.remove('exit'), 700);
+      }
+    });
+  }
+
+  // ---------------- ambient particles ----------------
+  const particleHost = document.getElementById('particles');
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = (10 + Math.random() * 80) + '%';
+    p.style.bottom = '20%';
+    p.style.animationDelay = (Math.random() * 5) + 's';
+    p.style.animationDuration = (4 + Math.random() * 3) + 's';
+    particleHost.appendChild(p);
+  }
+
+  // ---------------- welcome countdown (10s) ----------------
+  const totalSeconds = 10;
+  let remaining = totalSeconds;
+  const bar = document.querySelector('.progress-ring .bar');
+  const circumference = 2 * Math.PI * 17;
+  bar.style.strokeDasharray = circumference;
+  bar.style.strokeDashoffset = 0;
+
+  const timer = setInterval(() => {
+    remaining--;
+    const offset = circumference * (1 - remaining / totalSeconds);
+    bar.style.strokeDashoffset = offset;
+    if (remaining <= 0) {
+      clearInterval(timer);
+      const alreadyIn = getSession();
+      showScreen(alreadyIn ? 'dashboard' : 'signup');
+      if (alreadyIn) renderDashboard(alreadyIn);
+    }
+  }, 1000);
+
+  // ---------------- ripple effect on buttons ----------------
+  document.querySelectorAll('.submit-btn').forEach(btn => {
+    btn.addEventListener('click', function (e) {
+      const rect = this.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      ripple.style.left = (e.clientX - rect.left - 10) + 'px';
+      ripple.style.top = (e.clientY - rect.top - 10) + 'px';
+      ripple.style.width = ripple.style.height = '20px';
+      this.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+  });
+
+  // ---------------- nav links ----------------
+  document.getElementById('goToLogin').addEventListener('click', (e) => {
+    e.preventDefault();
+    clearNotice('signupNotice');
+    showScreen('login');
+  });
+  document.getElementById('goToSignup').addEventListener('click', (e) => {
+    e.preventDefault();
+    clearNotice('loginNotice');
+    showScreen('signup');
+  });
+
+  function clearNotice(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('show', 'ok');
+    el.textContent = '';
+  }
+  function setNotice(id, text, ok) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.classList.add('show');
+    el.classList.toggle('ok', !!ok);
+  }
+
+  // ---------------- signup ----------------
+  document.getElementById('signupForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearNotice('signupNotice');
+
+    const nameField = document.getElementById('su-nameField');
+    const emailField = document.getElementById('su-emailField');
+    const passField = document.getElementById('su-passField');
+    const name = document.getElementById('su-name').value.trim();
+    const email = document.getElementById('su-email').value.trim().toLowerCase();
+    const password = document.getElementById('su-password').value;
+
+    [nameField, emailField, passField].forEach(f => f.classList.remove('invalid'));
+
+    let valid = true;
+    if (name.length === 0) { nameField.classList.add('invalid'); valid = false; }
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!emailOk) { emailField.classList.add('invalid'); valid = false; }
+    if (password.length < 6) { passField.classList.add('invalid'); valid = false; }
+    if (!valid) return;
+
+    const users = getUsers();
+    if (users.some(u => u.email === email)) {
+      emailField.querySelector('.err').textContent = 'این ایمیل قبلاً ثبت‌نام شده';
+      emailField.classList.add('invalid');
+      return;
+    }
+    emailField.querySelector('.err').textContent = 'یک ایمیل معتبر وارد کنید';
+
+    users.push({ name, email, password });
+    saveUsers(users);
+    setSession(email);
+
+    setNotice('signupNotice', 'حساب با موفقیت ساخته شد!', true);
+    setTimeout(() => {
+      showScreen('dashboard');
+      renderDashboard(email);
+      document.getElementById('signupForm').reset();
+    }, 700);
+  });
+
+  // ---------------- login ----------------
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearNotice('loginNotice');
+
+    const emailField = document.getElementById('li-emailField');
+    const passField = document.getElementById('li-passField');
+    const email = document.getElementById('li-email').value.trim().toLowerCase();
+    const password = document.getElementById('li-password').value;
+
+    [emailField, passField].forEach(f => f.classList.remove('invalid'));
+
+    const users = getUsers();
+    const user = users.find(u => u.email === email);
+
+    if (!user) {
+      emailField.classList.add('invalid');
+      return;
+    }
+    if (user.password !== password) {
+      passField.classList.add('invalid');
+      return;
+    }
+
+    setSession(email);
+    showScreen('dashboard');
+    renderDashboard(email);
+    document.getElementById('loginForm').reset();
+  });
+
+  // ---------------- dashboard ----------------
+  function renderDashboard(email) {
+    const users = getUsers();
+    const user = users.find(u => u.email === email);
+    document.getElementById('dashName').textContent = user ? '، ' + user.name : '';
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    clearSession();
+    showScreen('login');
+  });
+</script>
+</body>
+</html>
